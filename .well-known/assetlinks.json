@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.sefar.app",
+        "sha256_cert_fingerprints": ["F5:66:0E:0A:E1:5E:A1:33:41:67:4D:5B:1F:0A:1D:D9:D1:59:AA:51:B1:DC:CF:5C:4B:58:EE:2D:7F:94:31:A8"]
+      }
+    }]
 
