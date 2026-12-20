@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F6FB" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PreU Pulse" />
+  <meta name="description"
+    content="Aplicación web móvil de estudio y simulacros de exámenes de admisión. Guarda todo en tu dispositivo." />
+
+  <title>JARAPOST - Impulso Académico</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/themes.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+
+<body>
+  <!-- Pantalla de carga inicial (3 segundos) -->
+  <div id="splash-screen"
+    style="position:fixed;inset:0;background:#0B1120;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity 0.5s ease;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;">
+    <img src="icons/jarapost-logo-light.png" alt="JARAPOST"
+      style="width:170px;height:170px;object-fit:contain;margin-bottom:18px;" />
+    <div
+      style="width:220px;height:6px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;margin-bottom:16px;">
+      <div id="splash-bar"
+        style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#3b82f6);border-radius:99px;transition:width 2.8s linear;">
+      </div>
+    </div>
+    <p style="margin:0;font-size:14px;font-weight:600;">Cargando banco de preguntas...</p>
+    <p style="margin:6px 0 0 0;font-size:12px;color:rgba(255,255,255,0.6);">Iniciando aplicación • Impulso Académico</p>
+  </div>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const bar = document.getElementById('splash-bar');
+      const splash = document.getElementById('splash-screen');
+      if (bar) setTimeout(() => { bar.style.width = '100%'; }, 50);
+      if (splash) {
+        setTimeout(() => {
+          splash.style.opacity = '0';
+          setTimeout(() => splash.remove(), 500);
+        }, 3000);
+      }
+    });
+  </script>
+  <div class="app-viewport">
+    <div class="app-shell" id="app-shell">
+      <!-- Top Header (hidden during active quiz) -->
+      <header class="app-header" id="app-header">
+        <div class="header-brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">PreU Pulse</span>
+            <span class="brand-sub" id="header-subtitle">Tu rutina de admisión</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="header-stats" id="header-stats" hidden>
+            <button type="button" class="header-stat-pill" id="stat-pill-today" aria-label="Respondidas hoy"
+              aria-expanded="false"></button>
+            <button type="button" class="header-stat-pill" id="stat-pill-accuracy" aria-label="Porcentaje de acierto"
+              aria-expanded="false"></button>
+          </div>
+          <button type="button" class="icon-btn theme-trigger" id="btn-theme-picker" aria-label="Cambiar tema de color"
+            title="Cambiar tema de color"></button>
+        </div>
+
+        <!-- Compact popover for top stat indicators -->
+        <div class="stat-popover" id="stat-popover" role="tooltip" hidden></div>
+      </header>
+
+      <!-- Main View Area -->
+      <main class="app-main" id="app-main" role="main"></main>
+
+      <!-- Floating "+" Upload PDF button (visible only in Courses) -->
+      <button type="button" class="fab-upload" id="fab-upload-pdf" aria-label="Subir archivo PDF" hidden></button>
+
+      <!-- Fixed Bottom Navigation (3 tabs) -->
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-tab is-active" data-tab="home" aria-current="page">
+          <span class="nav-icon" data-icon="home"></span>
+          <span class="nav-label">Inicio</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="courses">
+          <span class="nav-icon" data-icon="courses"></span>
+          <span class="nav-label">Cursos</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="history">
+          <span class="nav-icon" data-icon="history"></span>
+          <span class="nav-label">Historial</span>
+        </button>
+      </nav>
+
+      <!-- Floating Toast Container -->
+      <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Modal / Bottom Sheet Host -->
+      <div class="overlay-host" id="overlay-host" hidden></div>
+    </div>
+  </div>
+
+  <!-- Scripts (classic order so the app works via both file:// and http://localhost) -->
+  <script src="./js/icons.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/seed.js"></script>
+  <script src="./js/pdf-reader.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/views-home.js"></script>
+  <script src="./js/views-courses.js"></script>
+  <script src="./js/views-quiz.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+
+</html>
